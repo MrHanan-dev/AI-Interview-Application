@@ -22,6 +22,13 @@
 </div>
 
 ---
+## Video of Application running
+
+
+
+https://github.com/user-attachments/assets/bc265221-cfd5-4ce7-a473-76dbb9e5065b
+
+
 
 ## 🎯 Overview
 
@@ -1407,7 +1414,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 <div align="center">
 
-**Made with ❤️ by the AI Interview System Team**
+**Made with ❤️ by Muhammad Hanan**
 
 [![GitHub stars](https://img.shields.io/github/stars/yourusername/ai-interview-system?style=social)](https://github.com/yourusername/ai-interview-system/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/yourusername/ai-interview-system?style=social)](https://github.com/yourusername/ai-interview-system/network)
