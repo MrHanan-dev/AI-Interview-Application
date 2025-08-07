@@ -1,0 +1,27 @@
+{
+  "name": "google-meet-integration",
+  "version": "1.0.0",
+  "description": "Google Meet integration for AI Interview System",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "googleapis": "^128.0.0",
+    "dotenv": "^16.3.1",
+    "open": "^9.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "google-meet",
+    "oauth2",
+    "google-calendar",
+    "interview-system"
+  ],
+  "author": "AI Interview System",
+  "license": "MIT"
+} 

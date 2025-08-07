@@ -1,0 +1,8 @@
+# Google OAuth 2.0 Credentials
+# Copy this file to .env and fill in your actual credentials
+CLIENT_ID=your_google_client_id_here
+CLIENT_SECRET=your_google_client_secret_here
+REDIRECT_URI=http://localhost:3000/oauth2callback
+
+# Server Configuration
+PORT=3000 

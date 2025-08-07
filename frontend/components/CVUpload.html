@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #667eea;
+            background-color: #f0f4ff;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .file-list {
+            margin-top: 20px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .file-size {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .file-status {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-uploading {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .remove-btn:hover {
+            background: #c82333;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e9ecef;
+            border-radius: 2px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 CV Upload</h1>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">
+                <strong>Drag and drop your CV files here</strong><br>
+                or click to browse files
+            </div>
+            <p style="color: #999; font-size: 14px;">
+                Supported formats: PDF, DOC, DOCX, TXT
+            </p>
+            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                Choose Files
+            </button>
+            <input type="file" id="fileInput" class="file-input" multiple 
+                   accept=".pdf,.doc,.docx,.txt" onchange="handleFileSelect(event)">
+        </div>
+        
+        <div class="file-list" id="fileList"></div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        
+        let uploadedFiles = [];
+        
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles(files);
+        });
+        
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            handleFiles(files);
+        }
+        
+        function handleFiles(files) {
+            files.forEach(file => {
+                const fileId = Math.random().toString(36).substr(2, 9);
+                const fileObj = {
+                    id: fileId,
+                    name: file.name,
+                    size: file.size,
+                    status: 'pending',
+                    progress: 0
+                };
+                
+                uploadedFiles.push(fileObj);
+                displayFile(fileObj);
+                uploadFile(fileObj, file);
+            });
+        }
+        
+        function displayFile(fileObj) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.id = `file-${fileObj.id}`;
+            
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-name">${fileObj.name}</div>
+                    <div class="file-size">${formatFileSize(fileObj.size)}</div>
+                    <div class="file-status status-${fileObj.status}">${fileObj.status}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${fileObj.progress}%"></div>
+                    </div>
+                </div>
+                <button class="remove-btn" onclick="removeFile('${fileObj.id}')">Remove</button>
+            `;
+            
+            fileList.appendChild(fileItem);
+        }
+        
+        function updateFileStatus(fileId, status, progress = 0) {
+            const fileObj = uploadedFiles.find(f => f.id === fileId);
+            if (fileObj) {
+                fileObj.status = status;
+                fileObj.progress = progress;
+                
+                const fileElement = document.getElementById(`file-${fileId}`);
+                if (fileElement) {
+                    const statusElement = fileElement.querySelector('.file-status');
+                    const progressElement = fileElement.querySelector('.progress-fill');
+                    
+                    statusElement.className = `file-status status-${status}`;
+                    statusElement.textContent = status;
+                    progressElement.style.width = `${progress}%`;
+                }
+            }
+        }
+        
+        async function uploadFile(fileObj, file) {
+            updateFileStatus(fileObj.id, 'uploading', 10);
+            
+            try {
+                const formData = new FormData();
+                formData.append('cv_file', file);
+                
+                // Simulate upload progress
+                const progressInterval = setInterval(() => {
+                    const currentProgress = uploadedFiles.find(f => f.id === fileObj.id).progress;
+                    if (currentProgress < 90) {
+                        updateFileStatus(fileObj.id, 'uploading', currentProgress + 10);
+                    }
+                }, 200);
+                
+                const response = await fetch('/api/cv-analysis/upload-cv', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                clearInterval(progressInterval);
+                
+                if (response.ok) {
+                    updateFileStatus(fileObj.id, 'completed', 100);
+                    showMessage('File uploaded successfully!', 'success');
+                } else {
+                    throw new Error('Upload failed');
+                }
+            } catch (error) {
+                updateFileStatus(fileObj.id, 'error', 0);
+                showMessage('Upload failed. Please try again.', 'error');
+                console.error('Upload error:', error);
+            }
+        }
+        
+        function removeFile(fileId) {
+            uploadedFiles = uploadedFiles.filter(f => f.id !== fileId);
+            const fileElement = document.getElementById(`file-${fileId}`);
+            if (fileElement) {
+                fileElement.remove();
+            }
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function showMessage(message, type) {
+            // Simple message display
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: bold;
+                z-index: 1000;
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+            `;
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html> 
