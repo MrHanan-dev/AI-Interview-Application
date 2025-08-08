@@ -1375,7 +1375,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Documentation**: Check `/docs` for API documentation
 - **Issues**: Report bugs and feature requests on GitHub
 - **Discussions**: Join our community discussions
-- **Email**: Contact us at support@ai-interview-system.com
+- **Email**: Contact me at muhammadhanan23230@gmail.com
 
 ---
 
